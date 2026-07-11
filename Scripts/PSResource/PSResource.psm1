@@ -95,3 +95,14 @@ function Update-InstalledModules {
         Update-PSResource -Name $_.Name -Prerelease:$Prerelease -Scope AllUsers
     }
 }
+
+function Get-InstalledPSResourceFSharpCoreAssembly {
+    Get-InstalledPSResource -Scope AllUsers | ForEach-Object {
+        Get-ChildItem "$($_.InstalledLocation)/$($_.Name)/$($_.Version)/FSharp.Core.dll" -Recurse
+    } | ForEach-Object {
+        [pscustomobject]@{
+            Path = $_.FullName
+            Assembly = [Reflection.AssemblyName]::GetAssemblyName($_.FullName).FullName
+        }
+    } | Format-List
+}
