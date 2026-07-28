@@ -21,6 +21,7 @@ function global:Remove-GitGoneBranches {
     )
 
     git remote prune origin
+    git worktree prune --expire now
 
     $worktreeByBranch = @{}
     $worktree = $null
