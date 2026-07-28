@@ -31,7 +31,7 @@ function global:Remove-GitGoneBranches {
     }
 
     $deleteFlag = $Force ? '-D' : '--delete'
-    $worktreeRemoveFlags = if ($ForceWorktree) { @('--force') } else { @() }
+    $worktreeRemoveFlags = $ForceWorktree ? @('--force') : @()
 
     git branch --format '%(refname:short)=%(upstream:track)' | Where-Object -FilterScript {
         $_ -like '*`[gone`]*'
@@ -39,7 +39,9 @@ function global:Remove-GitGoneBranches {
         if ($worktreeByBranch[$_]) {
             Write-Host "Removing worktree for branch '$_' at '$($worktreeByBranch[$_])'."
             git worktree remove @worktreeRemoveFlags $worktreeByBranch[$_]
-            if ($LASTEXITCODE -ne 0) { return }
+            if ($LASTEXITCODE -ne 0) {
+                return
+            }
         }
 
         git branch $deleteFlag $_
