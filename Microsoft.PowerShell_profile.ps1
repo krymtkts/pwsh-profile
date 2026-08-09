@@ -157,7 +157,7 @@ if (Get-Command -Name Get-PSDefaultParameterValuesForPocof -ErrorAction Silently
     }
 }
 
-# Enable SnippetPredictor costom key handler.
+# Enable SnippetPredictor custom key handler.
 if (Get-Command -Name Enable-SnippetPredictorKeyHandler -ErrorAction SilentlyContinue) {
     Enable-SnippetPredictorKeyHandler
 }
