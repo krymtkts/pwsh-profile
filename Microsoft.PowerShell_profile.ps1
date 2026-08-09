@@ -157,6 +157,11 @@ if (Get-Command -Name Get-PSDefaultParameterValuesForPocof -ErrorAction Silently
     }
 }
 
+# Enable SnippetPredictor costom key handler.
+if (Get-Command -Name Enable-SnippetPredictorKeyHandler -ErrorAction SilentlyContinue) {
+    Enable-SnippetPredictorKeyHandler
+}
+
 # prepare for Chocolatey.
 $local:ChocolateyProfile = "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
 if (Test-Path($local:ChocolateyProfile)) {
