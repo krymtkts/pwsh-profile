@@ -78,7 +78,8 @@ if (Get-Command code, code-insiders -ErrorAction SilentlyContinue) {
             [Parameter(
                 Position = 0,
                 ParameterSetName = 'Open',
-                ValueFromPipeline)]
+                ValueFromPipeline,
+                ValueFromRemainingArguments)]
             [string]
             $Query,
             [Parameter(
@@ -142,7 +143,8 @@ if (Get-Command code, code-insiders -ErrorAction SilentlyContinue) {
             param(
                 [Parameter(
                     Position = 0,
-                    ValueFromPipeline)]
+                    ValueFromPipeline,
+                    ValueFromRemainingArguments)]
                 [string]
                 $Query
             )
@@ -159,7 +161,8 @@ if (Get-Command code, code-insiders -ErrorAction SilentlyContinue) {
             param(
                 [Parameter(
                     Position = 0,
-                    ValueFromPipeline)]
+                    ValueFromPipeline,
+                    ValueFromRemainingArguments)]
                 [string]
                 $Query,
                 [Parameter()]
@@ -202,7 +205,8 @@ function Show-Paths {
     param(
         [Parameter(
             Position = 0,
-            ValueFromPipeline)]
+            ValueFromPipeline,
+            ValueFromRemainingArguments)]
         [string]
         $Query
     )
@@ -213,7 +217,8 @@ function Show-ReadLineHistory {
     param(
         [Parameter(
             Position = 0,
-            ValueFromPipeline)]
+            ValueFromPipeline,
+            ValueFromRemainingArguments)]
         [string]
         $Query
     )
@@ -225,7 +230,8 @@ function Invoke-ReadLineHistory {
     param(
         [Parameter(
             Position = 0,
-            ValueFromPipeline)]
+            ValueFromPipeline,
+            ValueFromRemainingArguments)]
         [string]
         $Query
     )
