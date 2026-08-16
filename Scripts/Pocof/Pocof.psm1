@@ -17,28 +17,49 @@ function Get-PSDefaultParameterValuesForPocof {
 $PSDefaultParameterValues += Get-PSDefaultParameterValuesForPocof
 
 function Set-SelectedLocation {
-    [CmdletBinding(DefaultParameterSetName = 'Default')]
+    [CmdletBinding(DefaultParameterSetName = 'Move')]
     param(
-        [ValidateSet('Add', 'Move', 'Open', 'Remove')]
-        [string]
-        $Mode = 'Move',
         [Parameter(
             Position = 0,
-            ValueFromPipeline)]
+            ParameterSetName = 'Move',
+            ValueFromPipeline,
+            ValueFromRemainingArguments)]
         [string]
+        $Query,
+        [Parameter(ParameterSetName = 'Move')]
+        [switch]
+        $Open,
+        [Parameter(ParameterSetName = 'Mutate')]
+        [ValidateSet('Add', 'Remove')]
+        [string]
+        $Operation = 'Add',
+        [Parameter(
+            ParameterSetName = 'Mutate',
+            ValueFromPipeline,
+            ValueFromPipelineByPropertyName,
+            HelpMessage = 'Path to one or more locations.')]
+        [Alias('PSPath')]
+        [ValidateNotNullOrEmpty()]
+        [string[]]
         $Location,
+        [Parameter(ParameterSetName = 'Mutate')]
         [switch]
         $Here
     )
     $current = Get-Content ('~/.poco-cd', '~/.pocof-cd' | Where-Object { Test-Path -Path $_ } | Select-Object -First 1)
     function Select-One() {
-        $loc = $current | Select-Pocof $Location -CaseSensitive -NonInteractive
+        $loc = $current | Select-Pocof $Query -CaseSensitive -NonInteractive
         if ($loc.Count -eq 1) {
             $loc
         }
         else {
-            $current | Select-Pocof $Location -CaseSensitive | Select-Object -First 1
+            $current | Select-Pocof $Query -CaseSensitive | Select-Object -First 1
         }
+    }
+    $Mode = switch ($PSCmdlet.ParameterSetName) {
+        'Move' { $Open ? 'Open' : 'Move' }
+        'Mutate' { $Operation }
+        default { throw "Invalid parameter set: $($PSCmdlet.ParameterSetName)" }
     }
     switch ($Mode) {
         'Add' {
