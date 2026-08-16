@@ -92,7 +92,6 @@ if (Get-Command code, code-insiders -ErrorAction SilentlyContinue) {
             [switch]
             $Add,
             [Parameter(
-                Position = 0,
                 ParameterSetName = 'Add',
                 ValueFromPipeline,
                 ValueFromPipelineByPropertyName,
