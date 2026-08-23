@@ -60,7 +60,7 @@ catch {
 }
 
 # NOTE: clean up old fnm installations.
-Get-ChildItem "$env:FNM_MULTISHELL_PATH/../" | Where-Object -Property CreationTime -LE (Get-Date).AddDays(-1) | Remove-Item
+Get-ChildItem "$env:FNM_MULTISHELL_PATH/../" | Where-Object -Property CreationTime -LE (Get-Date).AddDays(-1) | Remove-Item -ErrorAction SilentlyContinue
 
 # NOTE: register npm argument completer.
 Register-ArgumentCompleter -Native -CommandName 'npm' -ScriptBlock {
