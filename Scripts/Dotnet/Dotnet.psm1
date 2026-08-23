@@ -25,7 +25,15 @@ function Set-DotnetGlobalJson {
         [int]
         $Major = 10,
         # rollForward value to write
-        [ValidateSet('disable', 'latestPatch', 'minor', 'latestMinor', 'major', 'latestMajor', 'latestFeature')]
+        [ValidateSet(
+            'disable',
+            'latestPatch',
+            'minor',
+            'latestMinor',
+            'major',
+            'latestMajor',
+            'latestFeature'
+        )]
         [string]
         $RollForward = 'latestFeature'
     )
