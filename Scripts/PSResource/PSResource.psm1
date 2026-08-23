@@ -18,6 +18,7 @@ $names = @(
     'pocof', 'Get-GzipContent'
     'powershell-jwt', 'powershell-yaml', 'PSToml'
     'psedit'
+    # game
     'PSGameOfLife'
     # for PowerShell
     'Microsoft.PowerShell.PSResourceGet', 'PSScriptAnalyzer', 'Microsoft.PowerShell.PlatyPS'
