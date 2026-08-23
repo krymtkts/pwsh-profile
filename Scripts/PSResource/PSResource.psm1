@@ -29,6 +29,8 @@ $names = @(
     'PowerShellForGitHub'
     # for AWS
     'AWS.Tools.Installer'
+    # for changelog
+    'PSKeepAChangelogTools'
 ) + $pinStable + $importRequired
 
 Import-Module -Name $importRequired
