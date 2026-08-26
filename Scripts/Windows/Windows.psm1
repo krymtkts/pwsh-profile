@@ -234,3 +234,22 @@ if (Get-Command Get-WinGetPackage -ErrorAction SilentlyContinue) {
         }
     }
 }
+
+if (Test-Path "$HOME\.claude\projects") {
+    # NOTE: Get the latest project file path to clipboard.
+    function Get-ClaudeProjectFilePath {
+        [CmdletBinding()]
+        param (
+            [Parameter(Mandatory, Position = 0)]
+            [ValidateNotNullOrEmpty()]
+            [string]
+            $SessionId
+        )
+        begin {
+            $Sessions = Get-ChildItem "$HOME\.claude\projects" -Recurse -Filter *.jsonl
+        }
+        process {
+            $Sessions | Where-Object -Property Name -like *$SessionId* | % { $_.FullName -replace '\\','/' }
+        }
+    }
+}
