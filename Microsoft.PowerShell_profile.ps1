@@ -136,6 +136,15 @@ $PSReadLineParams = @{
         Type = "`e[95m"
     }
 }
+# NOTE: Predictive suggestions require an interactive terminal with virtual terminal support,
+# NOTE: so disable them for redirected or non-interactive sessions.
+if (
+    -not $Host.UI.SupportsVirtualTerminal -or
+    [Console]::IsInputRedirected -or
+    [Console]::IsOutputRedirected
+) {
+    $PSReadLineParams.PredictionSource = 'None'
+}
 Set-PSReadLineOption @PSReadLineParams
 
 # Set aliases.
