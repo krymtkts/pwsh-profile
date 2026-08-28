@@ -119,33 +119,31 @@ $env:PYTHONUTF8 = 1
 # TLS versions.
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 
-# set PSReadLine options.
-$PSReadLineParams = @{
-    PredictionSource = 'HistoryAndPlugin'
-    PredictionViewStyle = 'ListView'
-    BellStyle = 'Visual'
-    WordDelimiters = Get-PSReadLineOption | Select-Object -ExpandProperty WordDelimiters | ForEach-Object {
-        (($_ + '_`').GetEnumerator() | Sort-Object | Get-Unique) -join ''
+# NOTE: Configure PSReadLine only when running in an interactive terminal.
+# NOTE: PSReadLine requires valid console handles and does not support redirected I/O.
+$IsInteractiveTerminal =
+    -not [Console]::IsInputRedirected -and
+    -not [Console]::IsOutputRedirected
+
+if ($IsInteractiveTerminal) {
+    $PSReadLineParams = @{
+        PredictionSource = 'HistoryAndPlugin'
+        PredictionViewStyle = 'ListView'
+        BellStyle = 'Visual'
+        WordDelimiters = Get-PSReadLineOption | Select-Object -ExpandProperty WordDelimiters | ForEach-Object {
+            (($_ + '_`').GetEnumerator() | Sort-Object | Get-Unique) -join ''
+        }
+        Colors = @{
+            Comment = "`e[39;2;3m"
+            Keyword = "`e[34m"
+            Number = "`e[35m"
+            Operator = "`e[32m"
+            Variable = "`e[34m"
+            Type = "`e[95m"
+        }
     }
-    Colors = @{
-        Comment = "`e[39;2;3m"
-        Keyword = "`e[34m"
-        Number = "`e[35m"
-        Operator = "`e[32m"
-        Variable = "`e[34m"
-        Type = "`e[95m"
-    }
+    Set-PSReadLineOption @PSReadLineParams
 }
-# NOTE: Predictive suggestions require an interactive terminal with virtual terminal support,
-# NOTE: so disable them for redirected or non-interactive sessions.
-if (
-    -not $Host.UI.SupportsVirtualTerminal -or
-    [Console]::IsInputRedirected -or
-    [Console]::IsOutputRedirected
-) {
-    $PSReadLineParams.PredictionSource = 'None'
-}
-Set-PSReadLineOption @PSReadLineParams
 
 # Set aliases.
 Set-Alias ll ls -Option ReadOnly -Force -Scope Global
