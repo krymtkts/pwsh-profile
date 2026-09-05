@@ -1,4 +1,4 @@
-# NOTE: Configure PSReadLine only when running in an interactive terminal.
+# NOTE: Configure PSReadLine and other features only when running in an interactive terminal.
 $IsInteractiveTerminal =
     -not [Console]::IsInputRedirected -and
     -not [Console]::IsOutputRedirected
