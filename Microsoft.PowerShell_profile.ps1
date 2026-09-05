@@ -1,5 +1,4 @@
 # NOTE: Configure PSReadLine only when running in an interactive terminal.
-# NOTE: PSReadLine requires valid console handles and does not support redirected I/O.
 $IsInteractiveTerminal =
     -not [Console]::IsInputRedirected -and
     -not [Console]::IsOutputRedirected
@@ -159,6 +158,7 @@ if (Test-Path "$env:ProgramFiles\PowerToys") {
 # NOTE: Configure interactive settings only when running in an interactive terminal.
 if ($IsInteractiveTerminal) {
     # NOTE: Setup PSReadLine options.
+    # NOTE: PSReadLine requires valid console handles and does not support redirected I/O.
     $PSReadLineParams = @{
         PredictionSource = 'HistoryAndPlugin'
         PredictionViewStyle = 'ListView'
