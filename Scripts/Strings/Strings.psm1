@@ -17,7 +17,6 @@ function ConvertTo-LowerCase {
         else {
             $InputString.ToLower()
         }
-
     }
 }
 
