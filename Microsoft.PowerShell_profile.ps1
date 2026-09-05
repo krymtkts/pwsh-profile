@@ -156,6 +156,7 @@ if (Test-Path "$env:ProgramFiles\PowerToys") {
     #f45873b3-b655-43a6-b217-97c00aa0db58
 }
 
+# NOTE: Configure interactive settings only when running in an interactive terminal.
 if ($IsInteractiveTerminal) {
     # NOTE: Setup PSReadLine options.
     $PSReadLineParams = @{
