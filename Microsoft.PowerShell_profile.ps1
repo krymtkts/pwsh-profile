@@ -1,18 +1,26 @@
-function local:Start {
-    $global:profileStart = Get-Date
-    $totalSeconds = {
-        $profileEnd = Get-Date
-        $loadTime = $profileEnd - $profileStart
-        Remove-Variable profileStart -Scope Global
-        $loadTime.TotalSeconds
-    }
-    return $totalSeconds
-}
-$totalSeconds = local:Start
+# NOTE: Configure PSReadLine only when running in an interactive terminal.
+# NOTE: PSReadLine requires valid console handles and does not support redirected I/O.
+$IsInteractiveTerminal =
+    -not [Console]::IsInputRedirected -and
+    -not [Console]::IsOutputRedirected
 
-function local:Complete {
-    $Horns = [char]::ConvertFromUtf32(0x1f918)
-    Write-Host "$Horns pwsh $($PSVersionTable.PSVersion.ToString()) is ready $Horns User profile loaded in $(&$totalSeconds) seconds"
+if ($IsInteractiveTerminal) {
+    function local:Start {
+        $global:profileStart = Get-Date
+        $totalSeconds = {
+            $profileEnd = Get-Date
+            $loadTime = $profileEnd - $profileStart
+            Remove-Variable profileStart -Scope Global
+            $loadTime.TotalSeconds
+        }
+        return $totalSeconds
+    }
+    $totalSeconds = local:Start
+
+    function local:Complete {
+        $Horns = [char]::ConvertFromUtf32(0x1f918)
+        Write-Host "$Horns pwsh $($PSVersionTable.PSVersion.ToString()) is ready $Horns User profile loaded in $(&$totalSeconds) seconds"
+    }
 }
 
 $ProfileHome = ($PROFILE | Split-Path -Parent)
@@ -119,32 +127,6 @@ $env:PYTHONUTF8 = 1
 # TLS versions.
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 
-# NOTE: Configure PSReadLine only when running in an interactive terminal.
-# NOTE: PSReadLine requires valid console handles and does not support redirected I/O.
-$IsInteractiveTerminal =
-    -not [Console]::IsInputRedirected -and
-    -not [Console]::IsOutputRedirected
-
-if ($IsInteractiveTerminal) {
-    $PSReadLineParams = @{
-        PredictionSource = 'HistoryAndPlugin'
-        PredictionViewStyle = 'ListView'
-        BellStyle = 'Visual'
-        WordDelimiters = Get-PSReadLineOption | Select-Object -ExpandProperty WordDelimiters | ForEach-Object {
-            (($_ + '_`').GetEnumerator() | Sort-Object | Get-Unique) -join ''
-        }
-        Colors = @{
-            Comment = "`e[39;2;3m"
-            Keyword = "`e[34m"
-            Number = "`e[35m"
-            Operator = "`e[32m"
-            Variable = "`e[34m"
-            Type = "`e[95m"
-        }
-    }
-    Set-PSReadLineOption @PSReadLineParams
-}
-
 # Set aliases.
 Set-Alias ll ls -Option ReadOnly -Force -Scope Global
 
@@ -155,18 +137,6 @@ to install ssh-agent service, run below command.
 `winget install --id Microsoft.OpenSSH.Preview --scope machine --override ADDLOCAL=Client`
 
 '@
-}
-
-# Set default parameter values.
-if (Get-Command -Name Get-PSDefaultParameterValuesForPocof -ErrorAction SilentlyContinue) {
-    (Get-PSDefaultParameterValuesForPocof).GetEnumerator() | ForEach-Object {
-        $PSDefaultParameterValues[$_.Key] = $_.Value
-    }
-}
-
-# Enable SnippetPredictor custom key handler.
-if (Get-Command -Name Enable-SnippetPredictorKeyHandler -ErrorAction SilentlyContinue) {
-    Enable-SnippetPredictorKeyHandler
 }
 
 # prepare for Chocolatey.
@@ -186,15 +156,43 @@ if (Test-Path "$env:ProgramFiles\PowerToys") {
     #f45873b3-b655-43a6-b217-97c00aa0db58
 }
 
-# set a prompt theme.
-if (Get-Command -Name oh-my-posh -ErrorAction SilentlyContinue) {
-    oh-my-posh init pwsh --config ~/.oh-my-posh.omp.yaml | Invoke-Expression
-}
+if ($IsInteractiveTerminal) {
+    # NOTE: Setup PSReadLine options.
+    $PSReadLineParams = @{
+        PredictionSource = 'HistoryAndPlugin'
+        PredictionViewStyle = 'ListView'
+        BellStyle = 'Visual'
+        WordDelimiters = Get-PSReadLineOption | Select-Object -ExpandProperty WordDelimiters | ForEach-Object {
+            (($_ + '_`').GetEnumerator() | Sort-Object | Get-Unique) -join ''
+        }
+        Colors = @{
+            Comment = "`e[39;2;3m"
+            Keyword = "`e[34m"
+            Number = "`e[35m"
+            Operator = "`e[32m"
+            Variable = "`e[34m"
+            Type = "`e[95m"
+        }
+    }
+    Set-PSReadLineOption @PSReadLineParams
 
-# NOTE: to load help correctly.
-if (-not (Get-Module -Name SnippetPredictor -ErrorAction SilentlyContinue)) {
-    Import-Module SnippetPredictor
-}
+    # NOTE: Set default parameter values.
+    if (Get-Command -Name Get-PSDefaultParameterValuesForPocof -ErrorAction SilentlyContinue) {
+        (Get-PSDefaultParameterValuesForPocof).GetEnumerator() | ForEach-Object {
+            $PSDefaultParameterValues[$_.Key] = $_.Value
+        }
+    }
 
-# NOTE: end of Microsoft.PowerShell_profile.ps1
-local:Complete
+    # NOTE: Enable SnippetPredictor custom key handler.
+    if (Get-Command -Name Enable-SnippetPredictorKeyHandler -ErrorAction SilentlyContinue) {
+        Enable-SnippetPredictorKeyHandler
+    }
+
+    # NOTE: Set a omp prompt theme.
+    if (Get-Command -Name oh-my-posh -ErrorAction SilentlyContinue) {
+        oh-my-posh init pwsh --config ~/.oh-my-posh.omp.yaml | Invoke-Expression
+    }
+
+    # NOTE: end of Microsoft.PowerShell_profile.ps1
+    local:Complete
+}
