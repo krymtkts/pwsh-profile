@@ -169,11 +169,13 @@ if (Get-Command code, code-insiders -ErrorAction SilentlyContinue) {
                 $Query
             )
             $repos = ghq list
-            $repo = $repos | Select-Pocof $Query -NonInteractive
-            if ($repo.Count -ne 1) {
+            $repo = @($repos | Select-Pocof $Query -NonInteractive)
+            if ($repo -and $repo.Count -ne 1) {
                 $repo = $repos | Select-Pocof $Query | Select-Object -First 1
             }
-            Set-Location "$(ghq root)/$repo"
+            if ($repo) {
+                Set-Location "$(ghq root)/$repo"
+            }
         }
         Set-Alias gcd Set-SelectedRepository -Option ReadOnly -Force -Scope Global
 
