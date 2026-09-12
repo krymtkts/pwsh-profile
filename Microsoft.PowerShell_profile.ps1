@@ -1,7 +1,7 @@
 # NOTE: Configure PSReadLine and other features only when running in an interactive terminal.
 $IsInteractiveTerminal =
-    -not [Console]::IsInputRedirected -and
-    -not [Console]::IsOutputRedirected
+-not [Console]::IsInputRedirected -and
+-not [Console]::IsOutputRedirected
 
 if ($IsInteractiveTerminal) {
     function local:Start {
@@ -186,7 +186,7 @@ if ($IsInteractiveTerminal) {
 
     # NOTE: Enable SnippetPredictor custom key handler.
     if (Get-Command -Name Enable-SnippetPredictorKeyHandler -ErrorAction SilentlyContinue) {
-        Enable-SnippetPredictorKeyHandler
+        Enable-SnippetPredictorKeyHandler -AcceptChord Enter
     }
 
     # NOTE: Set a omp prompt theme.
