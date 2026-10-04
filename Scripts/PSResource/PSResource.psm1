@@ -91,7 +91,9 @@ function Update-InstalledModules {
     param()
 
     Uninstall-OutdatedPSResources
-    Get-InstalledPSResource -Scope AllUsers | Where-Object -Property Repository -EQ 'PSGallery' | Group-Object -Property Name | ForEach-Object {
+    Get-InstalledPSResource -Scope AllUsers | Where-Object {
+        ($_.Name -notlike 'AWS.Tools.*') -or ($_.Name -eq 'AWS.Tools.Installer')
+    } | Group-Object -Property Name | ForEach-Object {
         $Prerelease = $_.Name -notin $pinStable
         Write-Host "Update $($_.Name) $(if ($Prerelease) {'Prerelease'} else {''})"
         # NOTE: -WhatIf is not work with Update-PSResource in some cases.
