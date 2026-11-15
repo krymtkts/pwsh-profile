@@ -186,7 +186,7 @@ if ($IsInteractiveTerminal) {
 
     # NOTE: Enable SnippetPredictor custom key handler.
     if (Get-Command -Name Enable-SnippetPredictorKeyHandler -ErrorAction SilentlyContinue) {
-        Enable-SnippetPredictorKeyHandler -AcceptChord Enter
+        Enable-SnippetPredictorKeyHandler -AcceptChord Enter -ExcludeSnippetsFromHistory
     }
 
     # NOTE: Set a omp prompt theme.
