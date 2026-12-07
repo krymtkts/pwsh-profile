@@ -46,7 +46,7 @@ function Update-AWSModules {
     [CmdletBinding()]
     param ()
     if (Get-Command -Name Update-AWSToolsModule -ErrorAction SilentlyContinue) {
-        Update-AWSToolsModule -Scope AllUsers -Force -Cleanup
+        Update-AWSToolsModule -Scope AllUsers -Force -Cleanup -CleanUpLegacyModuleScope AllUsers
     }
 }
 
