@@ -147,11 +147,11 @@ if (Get-Command code, code-insiders -ErrorAction SilentlyContinue) {
             }
             'Open' {
                 $wss = Get-Content -Path $file | Where-Object { !$_.StartsWith('#') }
-                $ws = $wss | Select-Pocof $Query -CaseSensitive -NonInteractive
+                $ws = $wss | Select-Pocof $Query -NonInteractive
                 if (Open-WorkspaceIfOne $ws) {
                     return
                 }
-                $ws = $wss | Select-Pocof $Query -CaseSensitive | Select-Object -First 1
+                $ws = $wss | Select-Pocof $Query | Select-Object -First 1
                 Open-WorkspaceIfOne $ws | Out-Null
             }
         }
