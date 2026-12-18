@@ -16,6 +16,7 @@ function Install-NodeModules {
         'textlint'
         'textlint-filter-rule-allowlist'
         'textlint-rule-preset-ja-technical-writing'
+        'textlint-rule-ja-space-between-half-and-full-width'
         'textlint-rule-date-weekday-mismatch'
         'textlint-rule-terminology'
         'textlint-rule-write-good'
