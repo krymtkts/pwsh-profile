@@ -39,7 +39,7 @@ function Install-AWSModules {
     }
     else {
         Find-Module -Name Get-GzipContent | Out-Null # NOTE: for workaround.
-        Install-AWSToolsModule -Name $installServicesForAwsToolsForPowerShell -Scope AllUsers -Force -Cleanup
+        Install-AWSToolsModule -Name $installServicesForAwsToolsForPowerShell -Scope AllUsers -Force -Cleanup -Confirm:$false
     }
 }
 function Update-AWSModules {
