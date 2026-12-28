@@ -29,73 +29,31 @@ function Update-ProfileScripts {
     param (
         [Parameter()]
         [string]
-        $ProfileHome = ($PROFILE | Split-Path -Parent) # NOTE: for backward compatibility.
+        $ProfileHome = ($PROFILE | Split-Path -Parent),
+        # NOTE: Older profiles call this function after downloading the profile itself.
+        [switch]
+        $IncludeProfile
     )
-    @(
-        'AWS'
-        'Autocomplete'
-        'Dotnet'
-        'Functions'
-        'Get-Hash'
-        'Git'
-        'Go'
-        'Mod'
-        'Nodejs'
-        'PSResource'
-        'Pocof'
-        'Psake'
-        'Python'
-        'StandardNotes'
-        'Strings'
-        'Windows'
-    ) | ForEach-Object {
-        $modulePath = "${_}/${_}.psm1"
-        $scriptPath = "${ProfileHome}/Scripts/${modulePath}"
-        if (-not (Split-Path $scriptPath -Parent | Test-Path)) {
-            New-Item -ItemType Directory -Path (Split-Path $scriptPath -Parent) -Force | Out-Null
-            Write-Host "Created directory: $(Split-Path $scriptPath -Parent)"
+    $updaterPath = "${ProfileHome}/ProfileUpdater.psm1"
+    $params = @{
+        Uri = "https://raw.githubusercontent.com/krymtkts/pwsh-profile/main/ProfileUpdater.psm1?$(Get-Random)"
+        Headers = @{
+            'Cache-Control' = 'no-cache'
         }
-        $params = @{
-            Uri = "${baseUrl}/Scripts/${modulePath}?$(Get-Random)" # NOTE: prevent caching
-            Headers = @{
-                'Cache-Control' = 'no-cache'
-            }
-            OutFile = $scriptPath
-        }
-        Invoke-WebRequest @params | Out-Null
+        OutFile = $updaterPath
     }
+    Invoke-WebRequest @params -ErrorAction Stop | Out-Null
+    Import-Module -Name $updaterPath -Force -Global -ErrorAction Stop
+    Update-ProfileFiles -IncludeProfile:$IncludeProfile
 }
 
 function Update-Profile {
     $old = $ErrorActionPreference
     $ErrorActionPreference = 'Stop'
     try {
-        # NOTE: Recalculate $ProfileHome each time so this function also works correctly after Update-Profile reloads the profile.
         $ProfileHome = ($PROFILE | Split-Path -Parent)
-        $ProfilePath = "${ProfileHome}/Microsoft.PowerShell_profile.ps1"
-        $baseUrl = 'https://raw.githubusercontent.com/krymtkts/pwsh-profile/main'
-        $params = @{
-            Uri = "${baseUrl}/Microsoft.PowerShell_profile.ps1?$(Get-Random)" # NOTE: prevent caching
-            Headers = @{
-                'Cache-Control' = 'no-cache'
-            }
-            OutFile = $ProfilePath
-        }
-        Invoke-WebRequest @params | Out-Null
-
-        if (-not (Test-Path "${ProfileHome}/Microsoft.VSCode_profile.ps1")) {
-            New-Item -ItemType HardLink -Path $ProfileHome -Name 'Microsoft.VSCode_profile.ps1' -Value $ProfilePath
-        }
-        # TODO: load the profile to prepare new psm1 files.
-        . $ProfilePath
-
-        Update-ProfileScripts -ProfileHome $ProfileHome
-
-        # TODO: load the profile again to apply new psm1 files.
-        . $ProfilePath
-    }
-    catch {
-        throw $_
+        Update-ProfileScripts -ProfileHome $ProfileHome -IncludeProfile
+        . "${ProfileHome}/Microsoft.PowerShell_profile.ps1"
     }
     finally {
         $ErrorActionPreference = $old
