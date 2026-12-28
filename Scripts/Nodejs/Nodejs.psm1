@@ -66,10 +66,15 @@ if (-not (Get-Module -Name PwshProfileFnm)) {
         Write-Error 'Failed to initialize fnm.'
         return
     }
+    $previousPath = $env:FNM_MULTISHELL_PATH
     New-Module -Name PwshProfileFnm -ScriptBlock {
         param($init)
         Invoke-Expression $init
     } -ArgumentList $init | Import-Module -Global
+    # NOTE: A child shell can inherit its parent's multishell path.
+    if ($env:FNM_MULTISHELL_PATH -and $env:FNM_MULTISHELL_PATH -ne $previousPath) {
+        $global:PwshProfileFnmPath = $env:FNM_MULTISHELL_PATH
+    }
 }
 
 try {
@@ -79,8 +84,40 @@ catch {
     Write-Warning "fnm completions --shell powershell failed. $($_)"
 }
 
-# NOTE: clean up old fnm installations.
-Get-ChildItem "$env:FNM_MULTISHELL_PATH/../" | Where-Object -Property CreationTime -LE (Get-Date).AddDays(-1) | Remove-Item -ErrorAction SilentlyContinue
+$ownedPath = Get-Variable -Scope Global -Name PwshProfileFnmPath -ValueOnly -ErrorAction SilentlyContinue
+$link = if ($ownedPath) {
+    Get-Item -LiteralPath $ownedPath -Force -ErrorAction SilentlyContinue
+}
+$namePattern = '^[0-9]+_[0-9]{13}(?:_[0-9]{10})?$'
+if ($link -and $link.LinkType -eq 'Junction' -and $link.Name -match $namePattern -and
+    $link.Parent.Name -eq 'fnm_multishells' -and -not $link.Parent.LinkType) {
+    # NOTE: Earlier profiles registered the handler without keeping its subscription ID.
+    Get-EventSubscriber -SourceIdentifier PowerShell.Exiting -Force -ErrorAction Ignore | Where-Object {
+        $_.SupportEvent -and $_.Action.Command -like '*$global:PwshProfileFnmPath*'
+    } | ForEach-Object {
+        Unregister-Event -SubscriptionId $_.SubscriptionId -Force
+    }
+    Register-EngineEvent -SourceIdentifier PowerShell.Exiting -SupportEvent -Action {
+        $item = Get-Item -LiteralPath $global:PwshProfileFnmPath -Force -ErrorAction SilentlyContinue
+        if ($item.LinkType -eq 'Junction') {
+            Remove-Item -LiteralPath $item.FullName -Force -ErrorAction SilentlyContinue
+        }
+    } | Out-Null
+
+    # NOTE: Other shells can still be using any junction created since boot.
+    try {
+        $bootTimeUtc = (Get-Uptime -Since -ErrorAction Stop).ToUniversalTime()
+        Get-ChildItem -LiteralPath $link.Parent.FullName -Force -ErrorAction Stop | Where-Object {
+            $_.Name -match $namePattern -and $_.FullName -ne $link.FullName -and
+            $_.CreationTimeUtc -lt $bootTimeUtc -and $_.LinkType -eq 'Junction'
+        } | ForEach-Object {
+            Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+        }
+    }
+    catch {
+        Write-Warning "Failed to clean up fnm multishells. $($_)"
+    }
+}
 
 # NOTE: register npm argument completer.
 Register-ArgumentCompleter -Native -CommandName 'npm' -ScriptBlock {
