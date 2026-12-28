@@ -84,14 +84,20 @@ if ((Get-Command -Name docker -ErrorAction SilentlyContinue) -and (([Security.Pr
                 return
             }
             Write-Host "compact $vdisk."
-            $tmp = "${env:Temp}/diskpart.txt"
-            @"
-select vdisk file="$vdisk"
-compact vdisk
-"@ | Set-Content -Path $tmp
-            diskpart /s $tmp > ./log.txt
-            Get-Content ./log.txt | Write-Host
-            Remove-Item $tmp, ./log.txt
+            $tmp = New-TemporaryFile -ErrorAction Stop
+            try {
+                @(
+                    "select vdisk file=`"$vdisk`""
+                    'compact vdisk'
+                ) | Set-Content -LiteralPath $tmp.FullName -ErrorAction Stop
+                diskpart /s $tmp.FullName | Write-Host
+                if ($LASTEXITCODE -ne 0) {
+                    throw "diskpart failed to compact $vdisk (exit code $LASTEXITCODE)."
+                }
+            }
+            finally {
+                Remove-Item -LiteralPath $tmp.FullName -Force
+            }
             Write-Host "compacted $vdisk."
         }
     }
