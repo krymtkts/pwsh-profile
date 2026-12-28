@@ -170,8 +170,6 @@ if (Test-Path "${env:ProgramFiles}/PowerToys") {
         Register-ArgumentCompleter -Native -CommandName FancyZonesCli -ScriptBlock {
             param($wordToComplete, $commandAst, $cursorPosition)
 
-            Add-Content ./debug.txt "$wordToComplete, $commandAst, $cursorPosition"
-            Add-Content ./debug.txt "$wordToComplete* -> $(Get-FancyZonesCliOptions | Where-Object -Property Option -Like "$wordToComplete*"  | Measure-Object | ForEach-Object Count)"
             Get-FancyZonesCliOptions | Where-Object -Property Option -Like "$wordToComplete*" | ForEach-Object {
                 [System.Management.Automation.CompletionResult]::new($_.Option, $_.Option, 'ParameterValue', $_.Description)
             }
