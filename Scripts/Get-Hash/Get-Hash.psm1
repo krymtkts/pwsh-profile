@@ -58,7 +58,7 @@ function Get-Hash {
         $InputString
     )
     begin {
-        $algorithmType = [System.Type]::GetType('System.Security.Cryptography.md5CryptoServiceProvider, System.Security.Cryptography.Csp', $false, $true)
+        $algorithmType = [System.Type]::GetType("System.Security.Cryptography.${Algorithm}CryptoServiceProvider, System.Security.Cryptography.Csp", $false, $true)
         if (-not $algorithmType) {
             throw "Oops. Unknown hash algorithm: $Algorithm"
         }
