@@ -91,18 +91,20 @@ $link = if ($ownedPath) {
 $namePattern = '^[0-9]+_[0-9]{13}(?:_[0-9]{10})?$'
 if ($link -and $link.LinkType -eq 'Junction' -and $link.Name -match $namePattern -and
     $link.Parent.Name -eq 'fnm_multishells' -and -not $link.Parent.LinkType) {
-    # NOTE: Earlier profiles registered the handler without keeping its subscription ID.
-    Get-EventSubscriber -SourceIdentifier PowerShell.Exiting -Force -ErrorAction Ignore | Where-Object {
-        $_.SupportEvent -and $_.Action.Command -like '*$global:PwshProfileFnmPath*'
-    } | ForEach-Object {
-        Unregister-Event -SubscriptionId $_.SubscriptionId -Force
+    $exitId = Get-Variable -Scope Global -Name PwshProfileFnmExitId -ValueOnly -ErrorAction SilentlyContinue
+    if ($null -ne $exitId) {
+        Unregister-Event -SubscriptionId $exitId -Force -ErrorAction Ignore
     }
-    Register-EngineEvent -SourceIdentifier PowerShell.Exiting -SupportEvent -Action {
+    $onExit = {
         $item = Get-Item -LiteralPath $global:PwshProfileFnmPath -Force -ErrorAction SilentlyContinue
         if ($item.LinkType -eq 'Junction') {
             Remove-Item -LiteralPath $item.FullName -Force -ErrorAction SilentlyContinue
         }
-    } | Out-Null
+    }
+    # NOTE: Register-EngineEvent -SupportEvent hides the job, so subscribe directly to capture the ID.
+    $global:PwshProfileFnmExitId = $ExecutionContext.Events.SubscribeEvent(
+        $null, $null, 'PowerShell.Exiting', $null, $onExit, $true, $false
+    ).SubscriptionId
 
     # NOTE: Other shells can still be using any junction created since boot.
     try {
