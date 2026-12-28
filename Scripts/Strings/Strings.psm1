@@ -99,8 +99,8 @@ function New-Password {
         do {
             $pwdChars = @()
             $goodPassword = $false
-            $hasUpper = $true
-            $hasLower = $true
+            $hasUpper = $false
+            $hasLower = $false
             $hasDigit = $false
             $hasSymbol = $false
             for ($i = 0; $i -lt $length; $i++) {
