@@ -341,8 +341,6 @@ if ((Get-Command -Name fnm -ErrorAction SilentlyContinue) -and (Get-Command -Nam
             [Parameter(Position = 0)]
             [String]$ProfileName
         )
-        # NOTE: workaround for certificate issue.
-        $env:NODE_TLS_REJECT_UNAUTHORIZED = 0
         $ci = Get-STSCallerIdentity
         if ($ProfileName) {
             cdk bootstrap "aws://$($ci.Account)/$($env:AWS_REGION)" --profile $ProfileName
@@ -350,7 +348,6 @@ if ((Get-Command -Name fnm -ErrorAction SilentlyContinue) -and (Get-Command -Nam
         else {
             cdk bootstrap "aws://$($ci.Account)/$($env:AWS_REGION)"
         }
-        $env:NODE_TLS_REJECT_UNAUTHORIZED = 1
     }
 
     function Get-CdkStacks {
