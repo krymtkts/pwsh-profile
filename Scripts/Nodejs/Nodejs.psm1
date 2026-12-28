@@ -58,8 +58,19 @@ function Update-NodeModules {
     }
 }
 
-# NOTE: setup fnm environment variables and completions for PowerShell.
-fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
+# NOTE: Keep fnm's cd hook alive across forced imports of this module.
+if (-not (Get-Module -Name PwshProfileFnm)) {
+    $init = fnm env --use-on-cd --shell powershell | Out-String
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($init)) {
+        Write-Error 'Failed to initialize fnm.'
+        return
+    }
+    New-Module -Name PwshProfileFnm -ScriptBlock {
+        param($init)
+        Invoke-Expression $init
+    } -ArgumentList $init | Import-Module -Global
+}
+
 try {
     fnm completions --shell powershell 2>&1 | Out-String | Invoke-Expression
 }
