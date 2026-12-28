@@ -205,8 +205,13 @@ if (Get-Command -Name gh -ErrorAction SilentlyContinue) {
 
     gh completion -s powershell | Out-String | Invoke-Expression
     $extensions = gh extension list
-    if ($LASTEXITCODE -eq 0 -and ($extensions -split '\s+') -contains 'github/gh-aw') {
-        gh aw completion powershell | Out-String | Invoke-Expression
+    if ($LASTEXITCODE -eq 0) {
+        if (($extensions -split '\s+') -contains 'github/gh-aw') {
+            gh aw completion powershell | Out-String | Invoke-Expression
+        }
+        else {
+            Write-Information 'gh-aw is not installed. Run `Install-GitHubCliExtension github/gh-aw` to install it.'
+        }
     }
 }
 
