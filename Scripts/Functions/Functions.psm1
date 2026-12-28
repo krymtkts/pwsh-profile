@@ -175,7 +175,7 @@ function Get-EndOfMonth {
         $Date = (Get-Date)
     )
     process {
-        [datetime]::new($Date.Year, $Date.Month + 1, 1).AddMicroseconds(-1)
+        [datetime]::new($Date.Year, $Date.Month, 1).AddMonths(1).AddMicroseconds(-1)
     }
 }
 
