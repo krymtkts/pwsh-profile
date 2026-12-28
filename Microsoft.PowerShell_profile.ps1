@@ -115,6 +115,10 @@ if (Test-Path "$env:ProgramFiles\PowerToys") {
 
 # NOTE: Configure interactive settings only when running in an interactive terminal.
 if ($IsInteractiveTerminal) {
+    if (Get-Command -Name Start-GpgAgentWarmup -ErrorAction SilentlyContinue) {
+        Start-GpgAgentWarmup
+    }
+
     # NOTE: Setup PSReadLine options.
     # NOTE: PSReadLine requires valid console handles and does not support redirected I/O.
     $PSReadLineParams = @{

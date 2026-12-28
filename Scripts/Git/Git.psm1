@@ -233,12 +233,20 @@ if (Get-Command -Name 'gpgconf' -ErrorAction SilentlyContinue) {
         }
     }
 
-    # NOTE: launch gpg-agent in background to avoid delay on first gpg use.
-    Start-Job -ScriptBlock {
-        gpgconf --launch gpg-agent | Out-Null
-        # NOTE: open pinentry for caching passphrase.
-        'warmup' | gpg --clearsign *> $null
-    } | Out-Null
+    function Start-GpgAgentWarmup {
+        if ([Environment]::GetCommandLineArgs() -match '^--?NonI(nteractive)?$') {
+            return
+        }
+        $jobName = 'PwshProfileGpgWarmup'
+        if (Get-Job -Name $jobName -ErrorAction Ignore | Where-Object { $_.State -notin 'Completed', 'Failed', 'Stopped' }) {
+            return
+        }
+        Start-Job -Name $jobName -ScriptBlock {
+            gpgconf --launch gpg-agent | Out-Null
+            # NOTE: open pinentry for caching passphrase.
+            'warmup' | gpg --clearsign *> $null
+        } | Out-Null
+    }
 
     function Restart-GpgAgent {
         [CmdletBinding()]
