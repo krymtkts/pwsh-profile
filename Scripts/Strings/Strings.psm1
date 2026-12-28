@@ -195,7 +195,7 @@ function ConvertFrom-Base64 {
     process {
         $Value | ForEach-Object {
             $bytes = [System.Convert]::FromBase64String($_)
-            $output = [System.Text.Encoding]::Default.GetString($bytes)
+            $output = [System.Text.Encoding]::UTF8.GetString($bytes)
             $output
         }
     }
@@ -206,15 +206,14 @@ function ConvertTo-Base64 {
     param (
         [Parameter(Mandatory,
             Position = 0,
-            ValueFromPipelineMandatory,
-            ValueFromPipelineByPropertyNameMandatory)]
+            ValueFromPipeline,
+            ValueFromPipelineByPropertyName)]
         [ValidateNotNullOrEmpty()]
         [String[]]$Value
     )
     process {
         $Value | ForEach-Object {
-            # TODO: add encoding.
-            [System.Convert]::ToBase64String($_.ToCharArray())
+            [System.Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($_))
         }
     }
 }
