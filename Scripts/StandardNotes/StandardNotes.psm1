@@ -11,7 +11,18 @@ Set-Alias sn -Value sncli -Option ReadOnly -Force -Scope Global
 
 Register-ArgumentCompleter -Native -Command sn -ScriptBlock {
     param($wordToComplete, $commandAst, $cursorPosition)
-    Invoke-Expression "$commandAst --generate-bash-completion" | ForEach-Object {
+    $separators = $commandAst.CommandElements.Where({ $_.Extent.Text -eq '--' -or $_.Value -eq '--' })
+    $command = if ($separators.Count -eq 0) {
+        $commandAst
+    }
+    elseif ($separators.Count -eq 1 -and ($wordToComplete -eq '--' -and $cursorPosition -eq $commandAst.Extent.EndOffset)) {
+        "$commandAst" -replace '--$'
+    }
+    else {
+        # NOTE: A standalone '--' disables completion in urfave/cli v2, so pressing Tab can run the command.
+        return
+    }
+    Invoke-Expression "$command --generate-bash-completion" | ForEach-Object {
         [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_)
     }
 }
