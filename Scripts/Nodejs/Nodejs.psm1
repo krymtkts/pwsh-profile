@@ -35,8 +35,9 @@ function Update-NodeModules {
     if ($firstTime) {
         @(26) | ForEach-Object { fnm install "v$_" }
         fnm default v26
-        fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
-        fnm completions --shell powershell | Out-String | Invoke-Expression
+        if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
+            fnm use default
+        }
         Install-NodeModules
     }
     else {
