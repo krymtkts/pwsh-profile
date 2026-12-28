@@ -182,12 +182,31 @@ function New-GitHubCoAuthoredBy {
 }
 
 if (Get-Command -Name gh -ErrorAction SilentlyContinue) {
-    gh completion -s powershell | Out-String | Invoke-Expression
-    if (gh extension list | Select-String -Quiet 'github/gh-aw') {
-        gh aw completion powershell | Out-String | Invoke-Expression
+    function Install-GitHubCliExtension {
+        [CmdletBinding()]
+        param (
+            [Parameter(Mandatory, Position = 0)]
+            [ValidateNotNullOrEmpty()]
+            [string]
+            $Repository
+        )
+        $extensions = gh extension list
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Failed to list GitHub CLI extensions.'
+        }
+        if (($extensions -split '\s+') -contains $Repository) {
+            return
+        }
+        gh extension install $Repository
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to install GitHub CLI extension '$Repository'."
+        }
     }
-    else {
-        gh extension install github/gh-aw
+
+    gh completion -s powershell | Out-String | Invoke-Expression
+    $extensions = gh extension list
+    if ($LASTEXITCODE -eq 0 -and ($extensions -split '\s+') -contains 'github/gh-aw') {
+        gh aw completion powershell | Out-String | Invoke-Expression
     }
 }
 
